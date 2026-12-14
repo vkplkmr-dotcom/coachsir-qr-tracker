@@ -104,7 +104,13 @@ html,body{background:#fff!important;margin:0!important;padding:0!important}
 <button class="tab active" data-tab="setup">1. Paper Setup</button><button class="tab" data-tab="extract">2. Import Questions</button><button class="tab" data-tab="bank">3. Question Bank</button><button class="tab" data-tab="editorPanel">4. Question Editor</button><button class="tab" data-tab="paperPanel">5. Generate Paper</button>
 </div>
 <section class="panel active" id="setup">
-<h2>Paper Configuration</h2><div class="grid">
+<h2>Paper Setup</h2>
+<div class="btnrow" style="margin-bottom:16px">
+ <button type="button" class="btn" id="setupConfigTab">Paper Configuration</button>
+ <button type="button" class="btn secondary" id="setupChapterTab">Chapter Names / Folders</button>
+</div>
+<div id="setupMainPane">
+<h3>Paper Configuration</h3><div class="grid">
 <div class="field"><label>Class</label><select id="className"><option>Class 1</option><option>Class 2</option><option>Class 3</option><option>Class 4</option><option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option></select></div>
 <div class="field"><label>Subject</label><input id="subject" value="Biology" list="subjectSuggestions" placeholder="Type or choose a subject"><datalist id="subjectSuggestions"></datalist><span class="mini" id="classPatternInfo">Class-wise subject suggestions and paper defaults</span></div>
 <div class="field"><label>Maximum Marks</label><input id="totalMarks" type="number" value="70" min="1"></div>
@@ -121,6 +127,17 @@ html,body{background:#fff!important;margin:0!important;padding:0!important}
 <div class="field"><label>Time Allowed</label><input id="duration" value="3 Hours"></div>
 </div><div class="notice">Choose questions from your bank, then generate a printable paper. Review marks and the total before printing.</div><div class="notice" style="border-left:4px solid #0b7898"><b>Question safety:</b> Questions auto-save on this device in the browser database. To use the same bank on another phone/computer, export the JSON backup here and import it there. Automatic cloud sync is not active until a cloud database and secure teacher login are configured.</div>
 <div class="btnrow"><button class="btn" id="goImport">Continue to Import Questions</button><button class="btn secondary" id="saveSetup">Save Configuration</button></div>
+</div>
+<div id="setupChapterPane" class="hidden">
+ <h3>Chapter Name Manager</h3>
+ <div class="notice">यहाँ Chapter के नाम से अलग-अलग folders बनाएँ। हर folder में उसी Subject के प्रश्न जोड़े जा सकेंगे। Chapter और उसके प्रश्न Question Bank में सुरक्षित रहेंगे।</div>
+ <div class="grid">
+  <div class="field"><label>Current Subject</label><div class="notice" id="chapterManagerSubject">Biology</div></div>
+  <div class="field"><label>New Chapter Name</label><input id="setupNewChapterName" placeholder="जैसे: Reproduction in Flowering Plants"><button type="button" class="btn" id="setupAddChapter">+ Create Chapter Folder</button></div>
+ </div>
+ <div class="btnrow"><button type="button" class="btn secondary" id="refreshChapterFolders">Refresh Chapter Folders</button><span class="mini" id="chapterFolderSummary"></span></div>
+ <div id="chapterFolderList" class="cards"></div>
+</div>
 </section>
 <section class="panel" id="extract">
 <h2>Import Questions from PDF / Image / Text</h2>
@@ -362,6 +379,69 @@ $("clearImport").onclick=()=>{$("fileInput").value="";$("pasteText").value="";pe
 $("discardPreview").onclick=()=>{pending=[];showPending();$("extractStatus").textContent="Preview discarded."};
 $("confirmAll").onclick=()=>{if(!pending.length){alert("Preview is empty.");return}bank.push(...pending.map(q=>({...q,id:uid(),subject:q.subject||$("subject").value.trim()||"General"})));pending=[];const saved=save();showPending();renderBank();alert(saved?"Questions added and saved to Question Bank.":"Questions were added in this session but browser storage could not save them. Export a backup and reduce image sizes.");tab("bank")};
 function populateTypes(){$("qType").innerHTML=TYPES.map(t=>`<option>${t}</option>`).join("");$("filterType").innerHTML='<option value="">All Types</option>'+TYPES.map(t=>`<option>${t}</option>`).join("");if($("paperTypeFilter"))$("paperTypeFilter").innerHTML='<option value="">All Question Types</option>'+TYPES.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("")}
+
+function showSetupSubTab(which){
+ const config=which==="config";
+ $("setupMainPane").classList.toggle("hidden",!config);
+ $("setupChapterPane").classList.toggle("hidden",config);
+ $("setupConfigTab").className="btn"+(config?"":" secondary");
+ $("setupChapterTab").className="btn"+(!config?"":" secondary");
+ if(!config)renderSetupChapterFolders();
+}
+$("setupConfigTab").addEventListener("click",()=>showSetupSubTab("config"));
+$("setupChapterTab").addEventListener("click",()=>showSetupSubTab("chapters"));
+function renderSetupChapterFolders(){
+ const subject=String($("subject").value||"General").trim()||"General";
+ $("chapterManagerSubject").textContent=subject;
+ const chapters=[...new Set([
+  ...chapterCatalog.filter(c=>String(c.subject||"General").trim()===subject).map(c=>String(c.name||"").trim()),
+  ...bank.filter(q=>String(q.subject||"General").trim()===subject).map(q=>String(q.chapterName||"").trim()).filter(Boolean)
+ ])].filter(Boolean).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"}));
+ const total=bank.filter(q=>String(q.subject||"General").trim()===subject).length;
+ $("chapterFolderSummary").textContent=chapters.length+" chapter folder(s) · "+total+" question(s) in "+subject;
+ $("chapterFolderList").innerHTML=chapters.length?chapters.map(name=>{
+  const count=bank.filter(q=>String(q.subject||"General").trim()===subject&&String(q.chapterName||"").trim().toLowerCase()===name.toLowerCase()).length;
+  return `<article class="qcard"><div class="qhead"><b>${esc(name)}</b><span class="tag">${count} question(s)</span></div><div class="btnrow"><button type="button" class="btn" data-folder-add="${esc(name)}">+ Add Question to this Chapter</button><button type="button" class="btn secondary" data-folder-open="${esc(name)}">Open Question Folder</button>${count===0?`<button type="button" class="btn danger" data-folder-delete="${esc(name)}">Delete Empty Folder</button>`:""}</div></article>`;
+ }).join(""):'<p class="hint">इस Subject के लिए अभी कोई Chapter Folder नहीं है। ऊपर Chapter Name लिखकर Create Chapter Folder दबाएँ।</p>';
+}
+function createSetupChapter(){
+ const name=$("setupNewChapterName").value.trim();
+ const subject=String($("subject").value||"General").trim()||"General";
+ if(!name){alert("कृपया Chapter Name लिखें।");return;}
+ const exists=chapterCatalog.some(c=>String(c.subject||"General").trim()===subject&&String(c.name||"").trim().toLowerCase()===name.toLowerCase())||
+  bank.some(q=>String(q.subject||"General").trim()===subject&&String(q.chapterName||"").trim().toLowerCase()===name.toLowerCase());
+ if(exists){alert("यह Chapter Folder पहले से मौजूद है।");$("setupNewChapterName").value="";renderSetupChapterFolders();return;}
+ chapterCatalog.push({subject,name});
+ $("setupNewChapterName").value="";
+ save();refreshEditorChapterSelect(name);refreshChapterSuggestions();renderSetupChapterFolders();
+ alert("Chapter Folder बनाया गया: "+name);
+}
+$("setupAddChapter").addEventListener("click",createSetupChapter);
+$("setupNewChapterName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();createSetupChapter();}});
+$("refreshChapterFolders").addEventListener("click",renderSetupChapterFolders);
+$("chapterFolderList").addEventListener("click",e=>{
+ const add=e.target.closest("[data-folder-add]");
+ const open=e.target.closest("[data-folder-open]");
+ const del=e.target.closest("[data-folder-delete]");
+ if(add){
+  const name=add.dataset.folderAdd,subject=String($("subject").value||"General").trim()||"General";
+  $("subject").value=subject;clearEditor();$("qChapterName").value=name;refreshEditorChapterSelect(name);tab("editorPanel");return;
+ }
+ if(open){
+  const name=open.dataset.folderOpen;
+  tab("bank");$("subjectFolder").value=String($("subject").value||"General").trim()||"General";
+  $("filterChapter").value=name;renderBank();return;
+ }
+ if(del){
+  const name=del.dataset.folderDelete,subject=String($("subject").value||"General").trim()||"General";
+  if(bank.some(q=>String(q.subject||"General").trim()===subject&&String(q.chapterName||"").trim().toLowerCase()===name.toLowerCase())){alert("इस Chapter में प्रश्न मौजूद हैं। पहले प्रश्नों को दूसरे Chapter में move या delete करें।");return;}
+  if(confirm("क्या आप खाली Chapter Folder '"+name+"' हटाना चाहते हैं?")){
+   chapterCatalog=chapterCatalog.filter(c=>!(String(c.subject||"General").trim()===subject&&String(c.name||"").trim().toLowerCase()===name.toLowerCase()));
+   save();refreshEditorChapterSelect("");refreshChapterSuggestions();renderSetupChapterFolders();
+  }
+ }
+});
+
 function getChapterNames(items=bank){
  const fromBank=items.map(q=>String(q.chapterName||"").trim()).filter(Boolean);
  const fromCatalog=chapterCatalog.map(c=>String(c.name||"").trim()).filter(Boolean);
@@ -404,7 +484,7 @@ function renderBank(forceCurrentSubject=false){
  $("bankList").innerHTML=arr.length?arr.map(q=>`<article class="qcard"><div class="qhead"><span class="tag">${esc(q.subject||"General")} · ${esc(q.type)} · ${q.marks} mark(s)</span><span class="mini">${esc(q.id.slice(-5))}</span></div>${q.chapterName?`<div class="mini"><b>Chapter:</b> ${esc(q.chapterName)}</div>`:""}<div class="qtext">${q.passage?`<div class="passage-preview"><b>Unseen Passage:</b><div>${esc(q.passage).replace(/\r?\n/g,"<br>")}</div></div>`:""}${esc(q.text)}</div>${q.imageData?`<img class="qimg" src="${q.imageData}" alt="Question diagram">`:""}${q.equation?`<div class="equation-preview">${esc(q.equation)}</div>`:""}${q.type==="Match the Column"?`<div class="columns"><div><b>Column A</b><pre>${esc(q.colA||"")}</pre></div><div><b>Column B</b><pre>${esc(q.colB||"")}</pre></div></div>`:""}<div class="grid"><div class="field"><label>Move to Section</label><select data-bank-section="${esc(q.id)}">${Object.keys(SECTION_INFO).map(k=>`<option value="${k}" ${(q.section||defaultSection(q))===k?"selected":""}>Section ${k}</option>`).join("")}</select></div><div class="field"><label>Current paper section</label><div class="notice">${esc(SECTION_INFO[q.section||defaultSection(q)].label)}</div></div></div><div class="btnrow"><button class="btn secondary" data-edit="${q.id}">Edit</button><button class="btn danger" data-delete="${q.id}">Delete</button></div></article>`).join(""):'<p class="hint">No questions found in this subject folder. Add or import questions.</p>';
 }
 $("filterType").onchange=renderBank;$("filterChapter").onchange=renderBank;$("searchBank").oninput=renderBank;$("subjectFolder").onchange=()=>{ $("folderInfo").textContent="Selected folder: "+$("subjectFolder").value+". Press Show Selected Subject Questions to apply this subject filter."; };$("applyBankSubject").onclick=()=>renderBank();
-$("subject").addEventListener("change",()=>{refreshEditorChapterSelect($("qChapterName").value.trim());renderBank(true);if($("paperPanel").classList.contains("active"))renderPaperChoices();save();});
+$("subject").addEventListener("change",()=>{refreshEditorChapterSelect($("qChapterName").value.trim());renderBank(true);if($("paperPanel").classList.contains("active"))renderPaperChoices();save();if(!$("setupChapterPane").classList.contains("hidden"))renderSetupChapterFolders();});
 $("bankList").addEventListener("change",e=>{const selector=e.target.closest("[data-bank-section]");if(!selector)return;const q=bank.find(x=>x.id===selector.dataset.bankSection);if(!q)return;q.section=selector.value;const ok=save();renderBank();if(!ok)alert("Section changed for this session, but browser storage could not save it. Export a backup.");});
 $("bankList").addEventListener("click",e=>{let edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){let q=bank.find(x=>x.id===edit.dataset.edit);if(q)fillEditor(q);tab("editorPanel")}if(del){if(confirm("Delete this question?")){bank=bank.filter(x=>x.id!==del.dataset.delete);save();renderBank()}}});
 function clearEditor(){["editId","qText","qChapterName","qPassage","qAnswer","optA","optB","optC","optD","colA","colB","equation","qSolution"].forEach(id=>$(id).value="");$("qType").value="MCQ";$("qMarks").value=1;$("eqKind").value="math";activeImage="";$("qImage").value="";$("pdfImageFile").value="";$("cropImageFile").value="";pdfImageDocument=null;pdfCropRect=null;$("pdfCropArea").classList.add("hidden");$("imagePreview").src="";$("imagePreview").classList.add("hidden");if($("imageResizeStatus"))$("imageResizeStatus").textContent="Image is stored inside this browser's local question bank and printed with the question.";refreshEditorChapterSelect("");updateEditorMode();renderEquation()}
@@ -845,7 +925,7 @@ function refreshClassSuggestions(resetDefaults){
 $("className").addEventListener("change",()=>{refreshClassSuggestions(true);renderBank(true);save();if(generatedQuestions.length)refreshPaper();});
 refreshClassSuggestions(false);
 (async function initQuestionBank(){
- await load();refreshClassSuggestions(false);populateTypes();clearEditor();refreshChapterSuggestions();refreshEditorChapterSelect("");renderBank(true);showPending();
+ await load();refreshClassSuggestions(false);populateTypes();clearEditor();refreshChapterSuggestions();refreshEditorChapterSelect("");renderBank(true);renderSetupChapterFolders();showPending();
  updateWatermarkPreview();updateLogoPreview();
  ["className","subject","totalMarks","difficulty","school","duration"].forEach(id=>$(id).addEventListener("change",save));
 })();
