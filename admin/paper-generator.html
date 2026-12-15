@@ -88,6 +88,26 @@ html,body{background:#fff!important;margin:0!important;padding:0!important}
  #paperOutput .print-watermark img{max-width:280px!important;max-height:190px!important}
  #paperOutput .paper-cover,#paperOutput .paper-questions-page{position:relative;z-index:1}
 }
+
+
+/* COACHsir Home Dashboard */
+.home-hero{background:linear-gradient(125deg,#102e50 0%,#0879bd 58%,#18b8ce 100%);color:#fff;border-radius:20px;padding:clamp(24px,5vw,48px);margin-bottom:22px;position:relative;overflow:hidden;box-shadow:0 14px 35px #12345a25}
+.home-hero:after{content:"";position:absolute;width:260px;height:260px;border:35px solid #ffffff18;border-radius:50%;right:-65px;top:-100px}
+.home-hero h1{font-size:clamp(25px,4vw,38px);margin:0 0 8px;color:#fff;position:relative;z-index:1}
+.home-hero p{margin:0;max-width:650px;color:#e9f8ff;font-size:15px;position:relative;z-index:1}
+.home-kicker{font-size:11px;letter-spacing:2px;font-weight:800;color:#bcefff;margin-bottom:10px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.home-card{border:1px solid #dce8f1;border-radius:16px;background:linear-gradient(150deg,#fff,#f7fbff);padding:21px;text-align:left;cursor:pointer;min-height:180px;box-shadow:0 5px 17px #12345a0b;transition:transform .18s,box-shadow .18s,border-color .18s;color:var(--ink);width:100%;font:inherit}
+.home-card:hover{transform:translateY(-4px);box-shadow:0 12px 25px #12345a18;border-color:#75c5e3}
+.home-card .home-icon{width:48px;height:48px;border-radius:14px;background:#e4f5fb;display:grid;place-items:center;font-size:25px;margin-bottom:14px}
+.home-card strong{display:block;color:var(--navy);font-size:17px;margin-bottom:6px}
+.home-card span:last-child{display:block;color:var(--muted);font-size:13px;line-height:1.45}
+.home-card .step{float:right;color:#8ba6b9;font-size:12px;font-weight:800}
+.home-footer{margin-top:20px;text-align:center;color:#7890a3;font-size:12px}
+.home-nav{border:1px solid #ffffff80;background:#ffffff18;color:white;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer}
+.home-nav:hover{background:#ffffff30}
+@media(max-width:600px){.home-card{min-height:150px;padding:17px}.home-hero{border-radius:14px}}
+
 </style><style>
 .ar-statement{display:block;margin:3px 0 3px 1.8em;line-height:1.45}
 
@@ -98,12 +118,27 @@ html,body{background:#fff!important;margin:0!important;padding:0!important}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand">COACHsir <small>CBSE QUESTION PAPER GENERATOR</small></div><div class="version">VERSION 3.9</div></header>
+<header class="top"><div class="brand">COACHsir <small>CBSE QUESTION PAPER GENERATOR</small></div><div style="display:flex;align-items:center;gap:10px"><button type="button" class="home-nav" onclick="tab('home')">⌂ Home</button><div class="version">VERSION 3.9</div></div></header>
 <div class="wrap">
-<div class="tabs noprint">
+<div class="tabs noprint hidden">
 <button class="tab active" data-tab="setup">1. Paper Setup</button><button class="tab" data-tab="extract">2. Import Questions</button><button class="tab" data-tab="bank">3. Question Bank</button><button class="tab" data-tab="editorPanel">4. Question Editor</button><button class="tab" data-tab="paperPanel">5. Generate Paper</button>
 </div>
-<section class="panel active" id="setup">
+<section class="panel active" id="home">
+ <div class="home-hero">
+  <div class="home-kicker">WELCOME TO COACHSIR</div>
+  <h1>CBSE Question Paper Generator</h1>
+  <p>अपना Question Bank तैयार करें, PDF से प्रश्न Import करें और कुछ आसान steps में printable question paper बनाएँ।</p>
+ </div>
+ <div class="home-grid">
+  <button type="button" class="home-card" data-home-nav="setup"><span class="step">01</span><span class="home-icon">⚙️</span><strong>Paper Setup</strong><span>Class, subject, marks, duration और paper configuration सेट करें।</span></button>
+  <button type="button" class="home-card" data-home-nav="extract"><span class="step">02</span><span class="home-icon">📥</span><strong>Import Questions</strong><span>PDF, image या pasted text से प्रश्न लाएँ और जाँचें।</span></button>
+  <button type="button" class="home-card" data-home-nav="bank"><span class="step">03</span><span class="home-icon">📚</span><strong>Question Bank</strong><span>अपने सभी saved questions खोजें, filter करें और manage करें।</span></button>
+  <button type="button" class="home-card" data-home-nav="editorPanel"><span class="step">04</span><span class="home-icon">✍️</span><strong>Question Editor</strong><span>नया प्रश्न लिखें, options, chapter, diagram और solution जोड़ें।</span></button>
+  <button type="button" class="home-card" data-home-nav="paperPanel"><span class="step">05</span><span class="home-icon">🖨️</span><strong>Generate Paper</strong><span>Question Bank से प्रश्न चुनें, paper preview करें और print/PDF बनाएँ।</span></button>
+ </div>
+ <div class="home-footer">COACHsir Online Academy · Create • Organize • Generate</div>
+</section>
+<section class="panel" id="setup">
 <h2>Paper Setup</h2>
 <div class="btnrow" style="margin-bottom:16px">
  <button type="button" class="btn" id="setupConfigTab">Paper Configuration</button>
@@ -321,7 +356,41 @@ async function load(){
  }else{bank=[];chapterCatalog=[];$("saveStatus").textContent="New Question Bank · Add a question to begin";}
 }
 
-function tab(id){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="bank")renderBank();if(id==="paperPanel")renderPaperChoices();window.scrollTo(0,0)}
+// Browser Back / Forward navigation: opening step 5 also creates steps 1-4
+const panelOrder=["home","setup","extract","bank","editorPanel","paperPanel"];
+const validPanelIds=new Set(panelOrder);
+function showPanel(id){
+ if(!validPanelIds.has(id)) id="home";
+ document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));
+ if(id==="bank")renderBank();
+ if(id==="paperPanel")renderPaperChoices();
+ window.scrollTo(0,0);
+}
+function tab(id,fromHistory=false){
+ if(!validPanelIds.has(id)) return;
+ if(!fromHistory){
+  const current=(history.state&&history.state.coachsirPanel)||"home";
+  const currentIndex=panelOrder.indexOf(current), targetIndex=panelOrder.indexOf(id);
+  if(current!==id){
+   // If a later step is opened directly, add the skipped steps to browser history.
+   if(targetIndex>currentIndex){
+    for(let i=currentIndex+1;i<targetIndex;i++){
+     const step=panelOrder[i];
+     history.pushState({coachsirPanel:step},"","#"+step);
+    }
+   }
+   history.pushState({coachsirPanel:id},"","#"+id);
+  }
+ }
+ showPanel(id);
+}
+history.replaceState({coachsirPanel:"home"},"","#home");
+window.addEventListener("popstate",event=>{
+ const id=event.state&&event.state.coachsirPanel?event.state.coachsirPanel:(location.hash.slice(1)||"home");
+ showPanel(id);
+});
+document.querySelectorAll("[data-home-nav]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.homeNav)));
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
 $("goImport").onclick=()=>tab("extract");$("saveSetup").onclick=()=>{save();alert("Configuration saved.")};
 function guessType(t){let s=String(t||"").toLowerCase();if(/unseen passage|unseen comprehension|reading comprehension/.test(s))return "Unseen Passage";if(/match the following|column\s*a|column\s*b/.test(s))return "Match the Column";if(/assertion|reason\s*\(/.test(s))return "Assertion-Reason";if(/\([a-d]\)|option\s*[a-d]/.test(s))return "MCQ";if(/case study|read the passage|following passage/.test(s))return "Case Study";if(/diagram|label the|draw a/.test(s))return "Diagram Based";return "Short Answer"}
@@ -426,7 +495,7 @@ function renderSetupChapterFolders(){
  $("chapterFolderSummary").textContent=chapters.length+" chapter folder(s) · "+total+" question(s) in "+subject;
  $("chapterFolderList").innerHTML=chapters.length?chapters.map(name=>{
   const count=bank.filter(q=>String(q.subject||"General").trim()===subject&&String(q.chapterName||"").trim().toLowerCase()===name.toLowerCase()).length;
-  return `<article class="qcard"><div class="qhead"><b>${esc(name)}</b><span class="tag">${count} question(s)</span></div><div class="btnrow"><button type="button" class="btn" data-folder-add="${esc(name)}">+ Add Question to this Chapter</button><button type="button" class="btn gold" data-folder-import="${esc(name)}">⬆ Import Questions</button><button type="button" class="btn secondary" data-folder-open="${esc(name)}">Open Question Folder</button>${count===0?`<button type="button" class="btn danger" data-folder-delete="${esc(name)}">Delete Empty Folder</button>`:""}</div></article>`;
+  return `<article class="qcard"><div class="qhead"><b>${esc(name)}</b><span class="tag">${count} question(s)</span></div><div class="btnrow"><button type="button" class="btn" data-folder-add="${esc(name)}">+ Add Question to this Chapter</button><button type="button" class="btn gold" data-folder-import="${esc(name)}">⬆ Import Questions</button><button type="button" class="btn secondary" data-folder-open="${esc(name)}">Open Question Folder</button><button type="button" class="btn secondary" data-folder-rename="${esc(name)}">✏️ Rename Folder</button>${count===0?`<button type="button" class="btn danger" data-folder-delete="${esc(name)}">Delete Empty Folder</button>`:""}</div></article>`;
  }).join(""):'<p class="hint">इस Subject के लिए अभी कोई Chapter Folder नहीं है। ऊपर Chapter Name लिखकर Create Chapter Folder दबाएँ।</p>';
 }
 function createSetupChapter(){
@@ -449,6 +518,20 @@ $("chapterFolderList").addEventListener("click",e=>{
  const imp=e.target.closest("[data-folder-import]");
  const open=e.target.closest("[data-folder-open]");
  const del=e.target.closest("[data-folder-delete]");
+ const rename=e.target.closest("[data-folder-rename]");
+ if(rename){
+  const oldName=rename.dataset.folderRename,subject=String($("subject").value||"General").trim()||"General";
+  const newName=prompt("Folder ka naya naam likhen:",oldName);
+  if(newName===null)return;
+  const cleanName=newName.trim();
+  if(!cleanName){alert("Folder ka naam khaali nahi ho sakta.");return;}
+  if(cleanName.toLowerCase()!==oldName.toLowerCase()&&(chapterCatalog.some(c=>String(c.subject||"General").trim()===subject&&String(c.name||"").trim().toLowerCase()===cleanName.toLowerCase())||bank.some(q=>String(q.subject||"General").trim()===subject&&String(q.chapterName||"").trim().toLowerCase()===cleanName.toLowerCase()))){alert("Is naam ka folder pehle se maujood hai.");return;}
+  chapterCatalog.forEach(c=>{if(String(c.subject||"General").trim()===subject&&String(c.name||"").trim().toLowerCase()===oldName.toLowerCase())c.name=cleanName;});
+  bank.forEach(q=>{if(String(q.subject||"General").trim()===subject&&String(q.chapterName||"").trim().toLowerCase()===oldName.toLowerCase())q.chapterName=cleanName;});
+  if(!chapterCatalog.some(c=>String(c.subject||"General").trim()===subject&&String(c.name||"").trim().toLowerCase()===cleanName.toLowerCase()))chapterCatalog.push({subject,name:cleanName});
+  save();refreshEditorChapterSelect(cleanName);refreshChapterSuggestions();renderSetupChapterFolders();renderBank();
+  alert("Folder ka naam badal diya gaya. Is folder ke sabhi questions naye naam ke saath update ho gaye hain.");return;
+ }
  if(add){
   const name=add.dataset.folderAdd,subject=String($("subject").value||"General").trim()||"General";
   importTargetChapter="";$("chapterImportTarget").style.display="none";
