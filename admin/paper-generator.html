@@ -158,7 +158,15 @@ html,body{background:#fff!important;margin:0!important;padding:0!important}
 <section class="panel" id="editorPanel">
 <h2>Question Editor</h2><input type="hidden" id="editId">
 <div class="field"><label>Question Type</label><select id="qType"></select></div>
-<div class="field"><label>Question Text / Sub-questions</label><textarea id="qText" placeholder="Enter the questions related to the passage..."></textarea></div>
+<div class="field"><label>Question Text / Sub-questions</label><textarea id="qText" placeholder="Type here, or paste text / table with Ctrl + V..."></textarea><span class="mini">Word / Excel / website से table Copy करके यहाँ Ctrl + V करें। Table की हर row अलग line और columns | से अलग दिखेंगे। Image Copy करके भी इसी box पर Ctrl + V करें; वह नीचे OCR image preview में आएगी।</span></div>
+<div class="editor">
+ <h3>Upload Question Text Image (Photo / Screenshot)</h3>
+ <div class="hint">Printed question की JPG / PNG image upload करें या Question Text box पर क्लिक करके copied image को Ctrl + V करें। OCR से पढ़ा गया text ऊपर Question Text box में आएगा; Save Question दबाने से पहले उसे जाँच और edit कर लें।</div>
+ <div class="field"><label>Question text image</label><input id="questionTextImage" type="file" accept="image/png,image/jpeg,image/webp"></div>
+ <div class="btnrow"><button type="button" class="btn secondary" id="readQuestionImage">Read Text from Image (OCR)</button><button type="button" class="btn secondary" id="clearQuestionTextImage">Clear Image</button></div>
+ <img id="questionTextImagePreview" class="image-preview hidden" alt="Uploaded question text image preview">
+ <div class="mini" id="questionTextImageStatus" role="status">Upload a clear image of printed questions, then press Read Text from Image.</div>
+</div>
 <div class="field"><label>Select Chapter</label><select id="qChapterSelect"><option value="">-- Select a Chapter --</option></select><span class="mini">पहले Chapter चुनें। नया Chapter नीचे से जोड़ सकते हैं।</span></div>
 <div class="grid"><div class="field"><label>Chapter Name / Selected Chapter</label><input id="qChapterName" type="text" list="chapterSuggestions" placeholder="Select above or type a chapter name"><datalist id="chapterSuggestions"></datalist></div><div class="field"><label>Add New Chapter</label><input id="newChapterName" type="text" placeholder="Enter new chapter name"><button type="button" class="btn secondary" id="addChapterBtn">+ Add Chapter</button></div></div>
 <div id="passageArea" class="editor hidden"><h3>Unseen Passage</h3><div class="field"><label>Passage / Reading Text</label><textarea id="qPassage" rows="8" placeholder="Paste or type the complete unseen passage here..."></textarea></div><div class="hint">Passage yahan likhein. Upar Question Text mein us passage se jude sub-questions (a), (b), (c)... likhein. Passage aur questions paper mein saath print honge.</div></div>
@@ -180,10 +188,26 @@ html,body{background:#fff!important;margin:0!important;padding:0!important}
 </div>
 <div class="field"><label>या image सीधे upload करें (बिना crop)</label><input id="qImage" type="file" accept="image/*"></div>
 <div class="grid"><div class="field"><label>Image width (px)</label><input id="imgWidth" type="number" value="700" min="100" max="1600"></div><div class="field"><label>Image height (px, optional)</label><input id="imgHeight" type="number" placeholder="Auto"></div></div><div class="btnrow"><button type="button" class="btn secondary" id="resizeImage">Resize & Apply</button><button type="button" class="btn secondary" id="removeImage">Remove Image</button></div><img id="imagePreview" class="image-preview hidden" alt="Question image preview"><div class="mini" id="imageResizeStatus" role="status">Image is stored inside this browser's local question bank and printed with the question.</div></div>
-<div class="editor"><h3>Math / Chemistry Equation Editor</h3><div class="grid"><div class="field"><label>Equation type</label><select id="eqKind"><option value="math">Mathematics (LaTeX)</option><option value="chem">Chemistry (mhchem)</option></select></div><div class="field"><label>Equation input</label><input id="equation" placeholder="Example: \\frac{a}{b} or H2 + O2 -> H2O"></div></div>
-<div class="btnrow" id="mathTools"><button type="button" class="toolbtn" data-insert="\\frac{}{}">Fraction</button><button type="button" class="toolbtn" data-insert="\\sqrt{}">√ Root</button><button type="button" class="toolbtn" data-insert="^{ }">Power</button><button type="button" class="toolbtn" data-insert="_{ }">Subscript</button><button type="button" class="toolbtn" data-insert="\\int">∫</button><button type="button" class="toolbtn" data-insert="\\pi">π</button></div>
-<div class="btnrow hidden" id="chemTools"><button type="button" class="toolbtn" data-insert="\\ce{H2 + O2 -> H2O}">Reaction</button><button type="button" class="toolbtn" data-insert="\\ce{A <=> B}">Reversible</button><button type="button" class="toolbtn" data-insert="\\ce{(aq)}">(aq)</button><button type="button" class="toolbtn" data-insert="\\ce{(s)}">(s)</button><button type="button" class="toolbtn" data-insert="\\ce{->}">Arrow</button></div>
-<div class="field"><label>Live equation preview</label><div id="equationPreview" class="equation-preview">Equation preview will appear here.</div></div><div class="mini">Math: enter LaTeX, e.g. \(\frac{a}{b}\). Chemistry: enter mhchem, e.g. \(\ce{2H2 + O2 -> 2H2O}\). For chemistry, type formula inside \ce{...}.</div></div>
+<div class="editor"><h3>Math / Chemistry Equation Editor</h3><div class="grid"><div class="field"><label>Equation type</label><select id="eqKind"><option value="math">Mathematics (LaTeX)</option><option value="chem">Chemistry (mhchem)</option></select></div><div class="field"><label>Equation input</label><input id="equation" placeholder="Example: \frac{a}{b} or H2 + O2 -> H2O"></div></div>
+<div class="btnrow" id="mathTools"><button type="button" class="toolbtn" data-insert="\frac{}{}">Fraction</button><button type="button" class="toolbtn" data-insert="\sqrt{}">√ Root</button><button type="button" class="toolbtn" data-insert="^{ }">Power</button><button type="button" class="toolbtn" data-insert="_{ }">Subscript</button><button type="button" class="toolbtn" data-insert="\int">∫</button><button type="button" class="toolbtn" data-insert="\pi">π</button></div>
+<div class="btnrow hidden" id="chemTools"><button type="button" class="toolbtn" data-insert="\ce{H2 + O2 -> H2O}">Reaction</button><button type="button" class="toolbtn" data-insert="\ce{A <=> B}">Reversible</button><button type="button" class="toolbtn" data-insert="\ce{(aq)}">(aq)</button><button type="button" class="toolbtn" data-insert="\ce{(s)}">(s)</button><button type="button" class="toolbtn" data-insert="\ce{->}">Arrow</button></div>
+<div class="field"><label>Live equation preview</label><div id="equationPreview" class="equation-preview">Equation preview will appear here.</div></div><div class="btnrow"><button type="button" class="btn" id="insertEquationIntoQuestion">Insert Equation into Question</button></div><div class="mini" id="equationInsertStatus">Question Text box में जहाँ cursor होगा, equation वहीं insert होगी।</div><div class="mini">Math: enter LaTeX, e.g. \(\frac{a}{b}\). Chemistry: enter mhchem, e.g. \(\ce{2H2 + O2 -> 2H2O}\). For chemistry, type formula inside \ce{...}.</div></div>
+<div class="editor" id="latexTemplateLibrary">
+ <h3>My Saved LaTeX Templates</h3>
+ <div class="notice">अपने प्रश्न और Options को नाम देकर इस Generator में सेव करें। ये Templates इसी Browser / Computer में रहेंगे। दूसरे डिवाइस पर ले जाने के लिए Export / Import इस्तेमाल करें।</div>
+ <div class="field"><label>Template Name</label><input id="latexTemplateName" placeholder="जैसे: Algebra – Find x"></div>
+ <div class="btnrow">
+  <button type="button" class="btn" id="saveLatexTemplate">Save Current Question as Template</button>
+  <button type="button" class="btn secondary" id="exportLatexTemplates">Export Templates</button>
+  <label class="btn secondary" for="importLatexTemplates" style="display:inline-flex;align-items:center;cursor:pointer">Import Templates</label>
+  <input id="importLatexTemplates" class="hidden" type="file" accept=".json,application/json">
+ </div>
+ <div class="grid">
+  <div class="field"><label>Saved Templates</label><select id="savedLatexTemplates"><option value="">-- Select a saved template --</option></select></div>
+  <div class="field"><label>Template Actions</label><div class="btnrow"><button type="button" class="btn" id="insertLatexTemplate">Insert Selected Template</button><button type="button" class="btn danger" id="deleteLatexTemplate">Delete Selected</button></div></div>
+ </div>
+ <div class="mini" id="latexTemplateStatus" role="status">No template selected.</div>
+</div>
 <div class="field"><label>Explanation / Solution (optional)</label><textarea id="qSolution"></textarea></div>
 <div class="btnrow"><button class="btn" id="saveQuestion">Save Question to Bank</button><button class="btn secondary" id="resetEditor">Clear Editor</button><button class="btn secondary" id="backBank">Back to Question Bank</button></div>
 </section>
@@ -246,7 +270,7 @@ const BANK_STORAGE_KEY="coachsir_cbse_v21";
 const BANK_BACKUP_KEY="coachsir_cbse_v21_backup";
 const BANK_DB_NAME="coachsir_question_bank_db";
 const BANK_DB_STORE="saved_data";
-let bankDbPromise=null;
+let bankDbPromise=null,appliedBankSubject=null;
 function openBankDB(){
  if(!window.indexedDB)return Promise.reject(new Error("IndexedDB unavailable"));
  if(!bankDbPromise)bankDbPromise=new Promise((resolve,reject)=>{
@@ -440,7 +464,7 @@ $("chapterFolderList").addEventListener("click",e=>{
  if(open){
   const name=open.dataset.folderOpen;
   tab("bank");$("subjectFolder").value=String($("subject").value||"General").trim()||"General";
-  $("filterChapter").value=name;renderBank();return;
+  appliedBankSubject=$("subjectFolder").value;$("filterChapter").value=name;renderBank();return;
  }
  if(del){
   const name=del.dataset.folderDelete,subject=String($("subject").value||"General").trim()||"General";
@@ -482,23 +506,30 @@ function refreshChapterSuggestions(){
 }
 function renderBank(forceCurrentSubject=false){
  refreshChapterSuggestions();
- let f=$("filterType").value,s=$("searchBank").value.toLowerCase(),chapterFilter=$("filterChapter")?.value||"";
- const currentSubject=$("subject").value.trim()||"General";
- const subjects=[...new Set([...bank.map(q=>String(q.subject||"General").trim()),currentSubject].filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- const selector=$("subjectFolder"),previous=selector.value;
- selector.innerHTML='<option value="__ALL__">All Subjects ('+bank.length+')</option>'+subjects.map(x=>'<option value="'+esc(x)+'">'+esc(x)+' ('+bank.filter(q=>(q.subject||"General").trim()===x).length+')</option>').join("");
- selector.value=forceCurrentSubject?(subjects.includes(currentSubject)?currentSubject:"__ALL__"):(subjects.includes(previous)?previous:(subjects.includes(currentSubject)?currentSubject:"__ALL__"));
- const folder=selector.value;
- $("folderInfo").textContent=subjects.length+" subject folder(s) · "+bank.length+" total question(s). Current Paper Setup subject: "+currentSubject+". Paper generation only picks questions for this selected subject.";
- let arr=bank.filter(q=>(folder==="__ALL__"||(q.subject||"General").trim()===folder)&&(!f||q.type===f)&&(!chapterFilter||String(q.chapterName||"").trim()===chapterFilter)&&(!s||(String(q.text||"")+" "+String(q.passage||"")+" "+String(q.chapterName||"")).toLowerCase().includes(s)));
- $("bankList").innerHTML=arr.length?arr.map(q=>`<article class="qcard"><div class="qhead"><span class="tag">${esc(q.subject||"General")} · ${esc(q.type)} · ${q.marks} mark(s)</span><span class="mini">${esc(q.id.slice(-5))}</span></div>${q.chapterName?`<div class="mini"><b>Chapter:</b> ${esc(q.chapterName)}</div>`:""}<div class="qtext">${q.passage?`<div class="passage-preview"><b>Unseen Passage:</b><div>${esc(q.passage).replace(/\r?\n/g,"<br>")}</div></div>`:""}${esc(q.text)}</div>${q.imageData?`<img class="qimg" src="${q.imageData}" alt="Question diagram">`:""}${q.equation?`<div class="equation-preview">${esc(q.equation)}</div>`:""}${q.type==="Match the Column"?`<div class="columns"><div><b>Column A</b><pre>${esc(q.colA||"")}</pre></div><div><b>Column B</b><pre>${esc(q.colB||"")}</pre></div></div>`:""}<div class="grid"><div class="field"><label>Move to Section</label><select data-bank-section="${esc(q.id)}">${Object.keys(SECTION_INFO).map(k=>`<option value="${k}" ${(q.section||defaultSection(q))===k?"selected":""}>Section ${k}</option>`).join("")}</select></div><div class="field"><label>Current paper section</label><div class="notice">${esc(SECTION_INFO[q.section||defaultSection(q)].label)}</div></div></div><div class="btnrow"><button class="btn secondary" data-edit="${q.id}">Edit</button><button class="btn danger" data-delete="${q.id}">Delete</button></div></article>`).join(""):'<p class="hint">No questions found in this subject folder. Add or import questions.</p>';
+ const norm=v=>String(v??"General").trim().toLocaleLowerCase();
+ const f=$("filterType").value,s=String($("searchBank").value||"").toLowerCase(),chapterFilter=String($("filterChapter")?.value||"").trim();
+ const currentSubject=String($("subject").value||"General").trim()||"General";
+ const subjects=[...new Map(bank.map(q=>{const label=String(q.subject||"General").trim()||"General";return [norm(label),label];})).values()].sort((a,b)=>a.localeCompare(b));
+ const selector=$("subjectFolder");
+ if(forceCurrentSubject)appliedBankSubject=currentSubject;
+ const selectedBefore=appliedBankSubject;
+ selector.innerHTML='<option value="__ALL__">All Subjects ('+bank.length+')</option>'+subjects.map(x=>'<option value="'+esc(x)+'">'+esc(x)+' ('+bank.filter(q=>norm(q.subject)===norm(x)).length+')</option>').join("");
+ if(selectedBefore===null||selectedBefore===undefined)appliedBankSubject=subjects.some(x=>norm(x)===norm(currentSubject))?subjects.find(x=>norm(x)===norm(currentSubject)):"__ALL__";
+ else if(selectedBefore!=="__ALL__"){const actual=subjects.find(x=>norm(x)===norm(selectedBefore));appliedBankSubject=actual||"__ALL__";}
+ selector.value=appliedBankSubject;
+ const folder=appliedBankSubject;
+ const arr=bank.filter(q=>(folder==="__ALL__"||norm(q.subject)===norm(folder))&&(!f||q.type===f)&&(!chapterFilter||norm(q.chapterName)===norm(chapterFilter))&&(!s||(String(q.text||"")+" "+String(q.passage||"")+" "+String(q.chapterName||"")).toLowerCase().includes(s)));
+ $("folderInfo").textContent="Showing: "+(folder==="__ALL__"?"All Subjects":folder)+" · "+arr.length+" question(s) visible / "+bank.length+" total. Current Paper Setup subject: "+currentSubject+".";
+ $("bankList").innerHTML=arr.length?arr.map(q=>{const qid=String(q.id||"");return `<article class="qcard"><div class="qhead"><span class="tag">${esc(q.subject||"General")} · ${esc(q.type||"Question")} · ${Number(q.marks)||1} mark(s)</span><span class="mini">${esc(qid.slice(-5)||"—")}</span></div>${q.chapterName?`<div class="mini"><b>Chapter:</b> ${esc(q.chapterName)}</div>`:""}<div class="qtext">${q.passage?`<div class="passage-preview"><b>Unseen Passage:</b><div>${esc(q.passage).replace(/\r?\n/g,"<br>")}</div></div>`:""}${esc(q.text||"")}</div>${q.imageData?`<img class="qimg" src="${q.imageData}" alt="Question diagram">`:""}${q.equation?`<div class="equation-preview">${esc(q.eqKind==="chem"?(q.equation.startsWith("\\ce{")?`\\(${q.equation}\\)`:`\\(\\ce{${q.equation}}\\)`):`\\(${q.equation}\\)`)}</div>`:""}${q.type==="Match the Column"?`<div class="columns"><div><b>Column A</b><pre>${esc(q.colA||"")}</pre></div><div><b>Column B</b><pre>${esc(q.colB||"")}</pre></div></div>`:""}<div class="grid"><div class="field"><label>Move to Section</label><select data-bank-section="${esc(qid)}">${Object.keys(SECTION_INFO).map(k=>`<option value="${k}" ${(q.section||defaultSection(q))===k?"selected":""}>Section ${k}</option>`).join("")}</select></div><div class="field"><label>Current paper section</label><div class="notice">${esc(SECTION_INFO[q.section||defaultSection(q)]?.label||"")}</div></div></div><div class="btnrow"><button type="button" class="btn secondary" data-edit="${esc(qid)}">Edit</button><button type="button" class="btn danger" data-delete="${esc(qid)}">Delete</button></div></article>`;}).join(""):'<p class="hint">No questions found for the selected subject and other active filters. Select All Subjects or clear Chapter / Type / Search filters to check other questions.</p>';
+ if(window.MathJax?.typesetPromise){MathJax.typesetPromise([$("bankList")]).catch(error=>console.warn("Question Bank equation rendering failed",error));}
 }
-$("filterType").onchange=renderBank;$("filterChapter").onchange=renderBank;$("searchBank").oninput=renderBank;$("subjectFolder").onchange=()=>{ $("folderInfo").textContent="Selected folder: "+$("subjectFolder").value+". Press Show Selected Subject Questions to apply this subject filter."; };$("applyBankSubject").onclick=()=>renderBank();
+
+$("filterType").onchange=renderBank;$("filterChapter").onchange=renderBank;$("searchBank").oninput=renderBank;$("subjectFolder").onchange=()=>{ $("folderInfo").textContent="Selected folder: "+$("subjectFolder").value+". Press Show Selected Subject Questions to apply this subject filter."; };$("applyBankSubject").addEventListener("click",e=>{e.preventDefault();appliedBankSubject=$("subjectFolder").value||"__ALL__";renderBank();});
 $("subject").addEventListener("change",()=>{refreshEditorChapterSelect($("qChapterName").value.trim());renderBank(true);if($("paperPanel").classList.contains("active"))renderPaperChoices();save();if(!$("setupChapterPane").classList.contains("hidden"))renderSetupChapterFolders();});
 $("bankList").addEventListener("change",e=>{const selector=e.target.closest("[data-bank-section]");if(!selector)return;const q=bank.find(x=>x.id===selector.dataset.bankSection);if(!q)return;q.section=selector.value;const ok=save();renderBank();if(!ok)alert("Section changed for this session, but browser storage could not save it. Export a backup.");});
 $("bankList").addEventListener("click",e=>{let edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){let q=bank.find(x=>x.id===edit.dataset.edit);if(q)fillEditor(q);tab("editorPanel")}if(del){if(confirm("Delete this question?")){bank=bank.filter(x=>x.id!==del.dataset.delete);save();renderBank()}}});
-function clearEditor(){["editId","qText","qChapterName","qPassage","qAnswer","optA","optB","optC","optD","colA","colB","equation","qSolution"].forEach(id=>$(id).value="");$("qType").value="MCQ";$("qMarks").value=1;$("eqKind").value="math";activeImage="";$("qImage").value="";$("pdfImageFile").value="";$("cropImageFile").value="";pdfImageDocument=null;pdfCropRect=null;$("pdfCropArea").classList.add("hidden");$("imagePreview").src="";$("imagePreview").classList.add("hidden");if($("imageResizeStatus"))$("imageResizeStatus").textContent="Image is stored inside this browser's local question bank and printed with the question.";refreshEditorChapterSelect("");updateEditorMode();renderEquation()}
-function fillEditor(q){$("editId").value=q.id;$("qType").value=q.type;$("qText").value=q.text;$("qChapterName").value=q.chapterName||"";refreshEditorChapterSelect(q.chapterName||"");$("qPassage").value=q.passage||"";$("qMarks").value=q.marks;$("qAnswer").value=q.answer||"";["A","B","C","D"].forEach((x,i)=>$("opt"+x).value=q.options?.[i]||"");$("colA").value=q.colA||"";$("colB").value=q.colB||"";$("qSolution").value=q.solution||"";$("equation").value=q.equation||"";$("eqKind").value=q.eqKind||"math";activeImage=q.imageData||"";$("qImage").value="";$("pdfImageFile").value="";$("cropImageFile").value="";pdfImageDocument=null;pdfCropRect=null;$("pdfCropArea").classList.add("hidden");if(activeImage){$("imagePreview").src=activeImage;$("imagePreview").classList.remove("hidden")}else $("imagePreview").classList.add("hidden");if($("imageResizeStatus"))$("imageResizeStatus").textContent=activeImage?"Saved question image loaded.":"No question image selected.";updateEditorMode();renderEquation()}
+function clearEditor(){["editId","qText","qChapterName","qPassage","qAnswer","optA","optB","optC","optD","colA","colB","equation","qSolution"].forEach(id=>$(id).value="");$("qType").value="MCQ";$("qMarks").value=1;$("eqKind").value="math";activeImage="";$("qImage").value="";$("questionTextImage").value="";$("questionTextImagePreview").src="";$("questionTextImagePreview").classList.add("hidden");$("questionTextImageStatus").textContent="Upload a clear image of printed questions, then press Read Text from Image.";$("pdfImageFile").value="";$("cropImageFile").value="";pdfImageDocument=null;pdfCropRect=null;$("pdfCropArea").classList.add("hidden");$("imagePreview").src="";$("imagePreview").classList.add("hidden");if($("imageResizeStatus"))$("imageResizeStatus").textContent="Image is stored inside this browser's local question bank and printed with the question.";refreshEditorChapterSelect("");updateEditorMode();renderEquation()}
+function fillEditor(q){$("editId").value=q.id;$("qType").value=q.type;$("qText").value=q.text;$("qChapterName").value=q.chapterName||"";refreshEditorChapterSelect(q.chapterName||"");$("qPassage").value=q.passage||"";$("qMarks").value=q.marks;$("qAnswer").value=q.answer||"";["A","B","C","D"].forEach((x,i)=>$("opt"+x).value=q.options?.[i]||"");$("colA").value=q.colA||"";$("colB").value=q.colB||"";$("qSolution").value=q.solution||"";$("equation").value=q.equation||"";$("eqKind").value=q.eqKind||"math";activeImage=q.imageData||"";$("qImage").value="";$("questionTextImage").value="";$("questionTextImagePreview").src="";$("questionTextImagePreview").classList.add("hidden");$("questionTextImageStatus").textContent="Upload a clear image of printed questions, then press Read Text from Image.";$("pdfImageFile").value="";$("cropImageFile").value="";pdfImageDocument=null;pdfCropRect=null;$("pdfCropArea").classList.add("hidden");if(activeImage){$("imagePreview").src=activeImage;$("imagePreview").classList.remove("hidden")}else $("imagePreview").classList.add("hidden");if($("imageResizeStatus"))$("imageResizeStatus").textContent=activeImage?"Saved question image loaded.":"No question image selected.";updateEditorMode();renderEquation()}
 const ASSERTION_REASON_OPTIONS=[
 "Both Assertion (A) and Reason (R) are true, and Reason (R) is the correct explanation of Assertion (A).",
 "Both Assertion (A) and Reason (R) are true, but Reason (R) is not the correct explanation of Assertion (A).",
@@ -614,6 +645,60 @@ $("cropPdfImage").addEventListener("click",()=>{
  $("pdfCropStatus").textContent="Crop image तैयार है। इसे Question में जोड़ दिया गया है।";
 });
 
+// Paste copied images into the Question Text Image OCR area, and convert copied HTML tables to readable rows.
+$("qText").addEventListener("paste",(event)=>{
+ const clipboard=event.clipboardData;if(!clipboard)return;
+ const imageItem=Array.from(clipboard.items||[]).find(item=>item.type&&item.type.startsWith("image/"));
+ if(imageItem){
+  const file=imageItem.getAsFile();if(!file)return;
+  event.preventDefault();
+  if(file.size>25*1024*1024){alert("Copied image 25 MB से बड़ी है। छोटी image paste करें।");return;}
+  try{const pastedFile=new File([file],"pasted-question-image.png",{type:file.type||"image/png"});const transfer=new DataTransfer();transfer.items.add(pastedFile);$("questionTextImage").files=transfer.files;$("questionTextImage").dispatchEvent(new Event("change"));const diagramTransfer=new DataTransfer();diagramTransfer.items.add(pastedFile);$("qImage").files=diagramTransfer.files;$("qImage").dispatchEvent(new Event("change"));$("questionTextImageStatus").textContent="Copied image paste हो गई। यह Question Image में भी जुड़ गई है; चाहें तो OCR दबाकर text निकालें.";}
+  catch(error){$("questionTextImageStatus").textContent="Image paste नहीं हो सकी। कृपया image upload करके देखें।";}
+  return;
+ }
+ const html=clipboard.getData("text/html");
+ if(html&&/<table[\s>]/i.test(html)){
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  const rows=Array.from(doc.querySelectorAll("table tr"));
+  if(rows.length){
+   const tableText=rows.map(row=>Array.from(row.querySelectorAll("th,td")).map(cell=>cell.innerText.replace(/\s+/g," ").trim()).join("  |  ")).join("\n");
+   if(tableText.trim()){
+    event.preventDefault();const box=event.currentTarget,start=box.selectionStart,end=box.selectionEnd;
+    const before=box.value.slice(0,start),after=box.value.slice(end);
+    const prefix=before&&!before.endsWith("\n")?"\n":"";const suffix=after&&!after.startsWith("\n")?"\n":"";
+    const inserted=prefix+tableText+suffix;box.setRangeText(inserted,start,end,"end");
+   }
+  }
+ }
+});
+
+$("questionTextImage").onchange=()=>{
+ const file=$("questionTextImage").files?.[0];if(!file)return;
+ if(!file.type.startsWith("image/")){alert("Please select a valid image file.");$("questionTextImage").value="";return;}
+ if(file.size>25*1024*1024){alert("Please select an image smaller than 25 MB.");$("questionTextImage").value="";return;}
+ const preview=$("questionTextImagePreview");preview.src=URL.createObjectURL(file);preview.classList.remove("hidden");
+ $("questionTextImageStatus").textContent="Image selected. Press Read Text from Image (OCR).";
+};
+$("readQuestionImage").addEventListener("click",async()=>{
+ const file=$("questionTextImage").files?.[0];
+ if(!file){alert("पहले Question Text Image upload करें।");return;}
+ const button=$("readQuestionImage"),label=button.textContent;button.disabled=true;button.textContent="Reading image…";
+ try{
+  if(!window.Tesseract)throw new Error("OCR library load नहीं हुई। Internet connection जाँचें और page reload करें।");
+  $("questionTextImageStatus").textContent="Image पढ़ी जा रही है… कृपया प्रतीक्षा करें।";
+  const text=await getImageText(file);
+  if(!String(text||"").trim())throw new Error("Image से text नहीं पढ़ा जा सका। साफ और सीधी image upload करें।");
+  const box=$("qText"),existing=box.value.trim();box.value=existing?existing+"\n\n"+text.trim():text.trim();
+  $("questionTextImageStatus").textContent="OCR पूरा हुआ। Text ऊपर Question Text box में जोड़ दिया गया है। कृपया spelling और question formatting जाँचें।";
+  box.focus();
+ }catch(error){$("questionTextImageStatus").textContent=error?.message||String(error);alert(error?.message||error);}
+ finally{button.disabled=false;button.textContent=label;}
+});
+$("clearQuestionTextImage").addEventListener("click",()=>{
+ $("questionTextImage").value="";const preview=$("questionTextImagePreview");if(preview.src.startsWith("blob:"))URL.revokeObjectURL(preview.src);preview.src="";preview.classList.add("hidden");$("questionTextImageStatus").textContent="Image cleared. Question text already added to the text box will remain.";
+});
+
 $("qImage").onchange=async()=>{
  const file=$("qImage").files?.[0];if(!file)return;
  if(!file.type.startsWith("image/")){alert("Please select a valid image file.");$("qImage").value="";return;}
@@ -654,7 +739,73 @@ $("resizeImage").addEventListener("click",async()=>{
 $("removeImage").onclick=()=>{activeImage="";$("qImage").value="";$("imagePreview").src="";$("imagePreview").classList.add("hidden");$("imageResizeStatus").textContent="Image removed. No image will be stored with this question.";};
 function renderEquation(){let v=$("equation").value.trim(),kind=$("eqKind").value,host=$("equationPreview");if(!v){host.textContent="Equation preview will appear here.";return}if(kind==="chem"){const match=v.match(/^\\ce\\{([\\s\\S]*)\\}$/);host.innerHTML=`\\(\\ce{${esc(match?match[1]:v)}}\\)`;}else host.innerHTML=`\\(${esc(v)}\\)`;if(window.MathJax?.typesetPromise)MathJax.typesetPromise([host]).catch(()=>{})}
 $("equation").oninput=renderEquation;
-document.querySelectorAll("[data-insert]").forEach(b=>b.onclick=()=>{let inp=$("equation"),v=b.dataset.insert,start=inp.selectionStart,end=inp.selectionEnd;inp.value=inp.value.slice(0,start)+v+inp.value.slice(end);inp.focus();inp.setSelectionRange(start+v.length,start+v.length);renderEquation()});
+$("insertEquationIntoQuestion").onclick=()=>{
+ const input=$("equation"),box=$("qText"),raw=input.value.trim(),kind=$("eqKind").value;
+ if(!raw){alert("पहले Equation Input में formula लिखें या कोई tool button चुनें।");input.focus();return;}
+ const match=kind==="chem"?raw.match(/^\\ce\{([\s\S]*)\}$/):null;
+ const formula=kind==="chem"?`\\(\\ce{${match?match[1]:raw}}\\)`:`\\(${raw}\\)`;
+ const start=Number.isInteger(box.selectionStart)?box.selectionStart:box.value.length;
+ const end=Number.isInteger(box.selectionEnd)?box.selectionEnd:start;
+ const before=box.value.slice(0,start),after=box.value.slice(end);
+ const spacer=before&&!/\s$/.test(before)?" ":"";
+ const suffix=after&&!/^\s/.test(after)?" ":"";
+ box.value=before+spacer+formula+suffix+after;
+ const pos=(before+spacer+formula).length;box.focus();box.setSelectionRange(pos,pos);
+ input.value="";renderEquation();
+ $("equationInsertStatus").textContent="✓ Equation Question Text में insert हो गई। अब Save Question to Bank दबाएँ।";
+};
+document.querySelectorAll("[data-insert]").forEach(b=>b.onclick=()=>{let inp=$("equation"),v=b.dataset.insert,start=inp.selectionStart,end=inp.selectionEnd;inp.value=inp.value.slice(0,start)+v+inp.value.slice(end);let cursor=start+v.length;const emptyGroup=v.indexOf("{}");if(emptyGroup>=0)cursor=start+emptyGroup+1;else if(v==="^{ }"||v==="_{ }")cursor=start+2;inp.focus();inp.setSelectionRange(cursor,cursor);renderEquation()});
+
+const LATEX_TEMPLATE_KEY="coachsir_latex_templates_v1";
+function readLatexTemplates(){try{const v=JSON.parse(localStorage.getItem(LATEX_TEMPLATE_KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function writeLatexTemplates(items){localStorage.setItem(LATEX_TEMPLATE_KEY,JSON.stringify(items));}
+function refreshLatexTemplateList(selected=""){
+ const sel=$("savedLatexTemplates"),items=readLatexTemplates();
+ sel.innerHTML='<option value="">-- Select a saved template --</option>';
+ items.forEach((t,i)=>{const op=document.createElement("option");op.value=String(i);op.textContent=t.name||("Template "+(i+1));sel.appendChild(op)});
+ if(selected!==""&&items[selected])sel.value=String(selected);
+ $("latexTemplateStatus").textContent=items.length+" template(s) saved in this browser.";
+}
+$("saveLatexTemplate").onclick=()=>{
+ const name=$("latexTemplateName").value.trim();
+ if(!name){alert("पहले Template Name लिखें।");$("latexTemplateName").focus();return;}
+ const item={name,type:$("qType").value,text:$("qText").value,options:["MCQ","Assertion-Reason"].includes($("qType").value)?["A","B","C","D"].map(x=>$("opt"+x).value):[],answer:$("qAnswer").value,marks:$("qMarks").value,eqKind:$("eqKind").value,equation:$("equation").value,passage:$("qPassage").value,colA:$("colA").value,colB:$("colB").value,solution:$("qSolution").value};
+ if(!item.text.trim()){alert("पहले Question Text लिखें।");$("qText").focus();return;}
+ const items=readLatexTemplates(),existing=items.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());
+ if(existing>=0&&!confirm("इस नाम का Template पहले से है। क्या उसे बदलना है?"))return;
+ if(existing>=0)items[existing]=item;else items.push(item);
+ try{writeLatexTemplates(items);refreshLatexTemplateList(existing>=0?existing:items.length-1);$("latexTemplateStatus").textContent="✓ Template saved: "+name;}
+ catch(e){alert("Template save नहीं हो पाया। Browser storage full हो सकता है।");}
+};
+$("insertLatexTemplate").onclick=()=>{
+ const idx=$("savedLatexTemplates").value,items=readLatexTemplates(),t=items[Number(idx)];
+ if(!t){alert("पहले Saved Templates में से एक Template चुनें।");return;}
+ $("qType").value=t.type||"MCQ";updateEditorMode();
+ $("qText").value=t.text||"";["A","B","C","D"].forEach((x,i)=>$("opt"+x).value=t.options?.[i]||"");
+ $("qAnswer").value=t.answer||"";$("qMarks").value=t.marks||1;$("eqKind").value=t.eqKind||"math";$("equation").value=t.equation||"";
+ $("qPassage").value=t.passage||"";$("colA").value=t.colA||"";$("colB").value=t.colB||"";$("qSolution").value=t.solution||"";
+ renderEquation();$("latexTemplateStatus").textContent="✓ Template inserted into Question Editor. अब आवश्यकतानुसार edit करके Save Question दबाएँ।";
+ $("qText").focus();$("qText").setSelectionRange($("qText").value.length,$("qText").value.length);
+};
+$("deleteLatexTemplate").onclick=()=>{
+ const idx=$("savedLatexTemplates").value,items=readLatexTemplates();
+ if(idx===""||!items[Number(idx)]){alert("पहले Template चुनें।");return;}
+ if(!confirm("Selected Template delete करना है?"))return;
+ const removed=items.splice(Number(idx),1)[0];writeLatexTemplates(items);refreshLatexTemplateList();$("latexTemplateStatus").textContent="Deleted: "+removed.name;
+};
+$("exportLatexTemplates").onclick=()=>{
+ const blob=new Blob([JSON.stringify(readLatexTemplates(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="COACHsir_LaTeX_Templates.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+};
+$("importLatexTemplates").onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{const incoming=JSON.parse(await file.text());if(!Array.isArray(incoming))throw new Error("Invalid template file");
+ const merged=readLatexTemplates();incoming.forEach(t=>{if(t&&typeof t.name==="string"&&typeof t.text==="string"){const i=merged.findIndex(x=>x.name.toLowerCase()===t.name.toLowerCase());if(i>=0)merged[i]=t;else merged.push(t)}});
+ writeLatexTemplates(merged);refreshLatexTemplateList();$("latexTemplateStatus").textContent="✓ Imported "+incoming.length+" template(s).";alert("Templates imported successfully.");
+ }catch(err){alert("यह valid COACHsir LaTeX Templates JSON file नहीं है.");}finally{e.target.value=""}
+};
+refreshLatexTemplateList();
+
 $("saveQuestion").onclick=()=>{let text=$("qText").value.trim();if(!text){alert("Question text is required.");return}let q={id:$("editId").value||uid(),subject:(bank.find(x=>x.id===$("editId").value)?.subject||$("subject").value.trim()||"General"),type:$("qType").value,text,chapterName:$("qChapterName").value.trim(),passage:$("qPassage").value.trim(),marks:Math.max(1,Number($("qMarks").value)||1),answer:$("qAnswer").value,options:["MCQ","Assertion-Reason"].includes($("qType").value)?["A","B","C","D"].map(x=>$("opt"+x).value):[],colA:$("colA").value,colB:$("colB").value,imageData:activeImage,equation:$("equation").value,eqKind:$("eqKind").value,solution:$("qSolution").value};if(q.chapterName&&!chapterCatalog.some(c=>c.subject===q.subject&&c.name.toLowerCase()===q.chapterName.toLowerCase()))chapterCatalog.push({subject:q.subject,name:q.chapterName});let i=bank.findIndex(x=>x.id===q.id);if(i>=0)bank[i]=q;else bank.push(q);const saved=save();renderBank();alert(saved?"Question saved.":"Question is in this session, but browser storage could not save it. Export a backup and reduce image sizes.");tab("bank")};
 $("exportBank").onclick=()=>{const blob=new Blob([JSON.stringify({bank,chapterCatalog},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="COACHsir_Question_Bank.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)};
 $("restoreBankBackup").onclick=()=>{
@@ -690,12 +841,24 @@ function applyPaperSubjectFilter(updateSetup=true){
  const selected=String($("paperSubjectSelect").value||$("subject").value||"General").trim()||"General";
  if(updateSetup){$("subject").value=selected;save();}
  const subjectBank=bank.filter(q=>String(q.subject||"General").trim()===selected);
- const chapterFilter=String($("paperChapterFilter")?.value||"").trim();
- const visibleBank=subjectBank.filter(q=>(!appliedPaperTypeFilter||q.type===appliedPaperTypeFilter)&&(!chapterFilter||String(q.chapterName||"").trim()===chapterFilter));
+ // Build the chapter list for this subject only, preserving the user's selection when valid.
+ const chapterSelect=$("paperChapterFilter");
+ const previousChapter=String(chapterSelect?.value||"").trim();
+ const chapterNames=[...new Set([
+  ...chapterCatalog.filter(c=>String(c.subject||"General").trim()===selected).map(c=>String(c.name||"").trim()),
+  ...subjectBank.map(q=>String(q.chapterName||"").trim())
+ ].filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:"base"}));
+ if(chapterSelect){
+  chapterSelect.innerHTML='<option value="">All Chapters</option>'+chapterNames.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join("");
+  chapterSelect.value=chapterNames.some(name=>name.toLowerCase()===previousChapter.toLowerCase())?chapterNames.find(name=>name.toLowerCase()===previousChapter.toLowerCase()):"";
+ }
+ const chapterFilter=String(chapterSelect?.value||"").trim().toLowerCase();
+ const visibleBank=subjectBank.filter(q=>(!appliedPaperTypeFilter||q.type===appliedPaperTypeFilter)&&(!chapterFilter||String(q.chapterName||"").trim().toLowerCase()===chapterFilter));
  const typeLabel=appliedPaperTypeFilter||"All Question Types";
- $("paperSubjectStatus").textContent=`${selected}: ${subjectBank.length} total question(s) · ${visibleBank.length} shown · ${typeLabel}`;
+ const chapterLabel=chapterFilter?(chapterSelect.options[chapterSelect.selectedIndex]?.text||chapterFilter):"All Chapters";
+ $("paperSubjectStatus").textContent=`${selected}: ${subjectBank.length} total question(s) · ${visibleBank.length} shown · ${typeLabel} · ${chapterLabel}`;
  const host=$("paperSelectList");
- host.innerHTML=visibleBank.length?visibleBank.map(q=>`<label class="qcard" style="display:block"><input type="checkbox" class="paper-check" value="${esc(q.id)}" style="width:auto;margin-right:8px"> <b>${esc(q.subject||"General")} · ${esc(q.type)}</b> · ${q.marks} mark(s) · Section ${esc(q.section||defaultSection(q))}${q.chapterName?`<div class="mini"><b>Chapter:</b> ${esc(q.chapterName)}</div>`:""}<div class="qtext">${esc(String(q.text||"").slice(0,220))}</div></label>`).join(""):(subjectBank.length?'<p class="hint">Is question type ke questions is subject mein nahi hain. All Question Types select karke filter apply karein.</p>':'<p class="hint">Is subject ke Question Bank mein abhi koi question nahi hai. Pehle isi subject ke questions add/import karein.</p>');
+ host.innerHTML=visibleBank.length?visibleBank.map(q=>`<label class="qcard" style="display:block"><input type="checkbox" class="paper-check" value="${esc(q.id)}" style="width:auto;margin-right:8px"> <b>${esc(q.subject||"General")} · ${esc(q.type)}</b> · ${q.marks} mark(s) · Section ${esc(q.section||defaultSection(q))}${q.chapterName?`<div class="mini"><b>Chapter:</b> ${esc(q.chapterName)}</div>`:""}<div class="qtext">${esc(String(q.text||"").slice(0,220))}</div></label>`).join(""):(subjectBank.length?'<p class="hint">Is chapter / question type combination mein questions nahi mile. All Chapters ya All Question Types select karke dekhein.</p>':'<p class="hint">Is subject ke Question Bank mein abhi koi question nahi hai. Pehle isi subject ke questions add/import karein.</p>');
 }
 $("applyPaperSubject").onclick=()=>applyPaperSubjectFilter(true);
 $("paperSubjectSelect").onchange=()=>applyPaperSubjectFilter(false);
@@ -745,7 +908,13 @@ function renderQuestion(q,n,displayMode=$("chapterDisplayMode")?.value||"none"){
  const p=getStemAndOptions(q);
  const chapter=String(q.chapterName||"").trim();
  const chapterLabel=chapter&&["question","both"].includes(displayMode)?`<div class="question-chapter">Chapter: ${esc(chapter)}</div>`:"";
- let stemHtml=esc(p.stem).replace(/\r?\n/g,"<br>");
+ function formatQuestionStem(value){
+  return String(value||"").split(/(\\\([\s\S]*?\\\))/g).map(part=>{
+   if(part.startsWith("\\(")&&part.endsWith("\\)"))return part;
+   return esc(part).replace(/\r?\n/g,"<br>");
+  }).join("");
+ }
+ let stemHtml=formatQuestionStem(p.stem);
  if(q.type==="Assertion-Reason"){
   const raw=String(p.stem||"").trim();
   // Accept labels on separate lines (preferred) or on the same line.
@@ -759,7 +928,7 @@ function renderQuestion(q,n,displayMode=$("chapterDisplayMode")?.value||"none"){
    stemHtml=`<div class="ar-statement"><b>Assertion (A):</b> ${esc(assertion)}</div><div class="ar-statement"><b>Reason (R):</b> ${esc(reason)}</div>`;
   }else{
    // If the labels are missing, retain the full text rather than dropping content.
-   stemHtml=`<div class="ar-statement">${esc(raw).replace(/\r?\n/g,"<br>")}</div>`;
+   stemHtml=`<div class="ar-statement">${formatQuestionStem(raw)}</div>`;
   }
  }
  let optionsToPrint=p.options;
